@@ -22,7 +22,7 @@ mv gap* gap-rsync
 cd gap-rsync
 
 # repair some permissions
-chmod -R -c g-w,o-r,g+r,o+r .
+chmod -R -c g-w,o-w,g+r,o+r .
 chmod 755 pkg
 
 ./configure

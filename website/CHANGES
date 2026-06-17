@@ -4,6 +4,87 @@
     ==============================================================
 
 Latest changes first.
+--- Wed 17 Jun 2026 07:08:23 PM CEST
+Core GAP upgraded from 4.15.1 to 4.16.0
+Removed packages:
+    QPA
+New packages:
+    ClassicalMaximals Version 1.1
+    LocalNR Version 2.1.0
+    ModularGroup Version 2.0.2
+    Origami Version 2.0.3
+    PackageMaker Version 1.0.1
+    nofoma Version 1.0.1
+    qpa Version 1.37
+Upgraded packages:
+    ANUPQ Version 3.3.2 -> 3.3.3
+    Alnuth Version 3.2.1 -> 4.0.0
+    AtlasRep Version 2.1.9 -> 2.1.11
+    AutPGrp Version 1.11.1 -> 1.12.0
+    AutoDoc Version 2025.10.16 -> 2026.05.11
+    Browse Version 1.8.21 -> 1.8.22
+    CAP Version 2025.09-04 -> 2026.05-08
+    CaratInterface Version 2.3.7 -> 2.3.9
+    CddInterface Version 2025.06.24 -> 2026.03.02
+    Cryst Version 4.1.30 -> 4.1.31
+    CrystCat Version 1.1.10 -> 1.1.11
+    Digraphs Version 1.13.1 -> 1.14.0
+    ExamplesForHomalg Version 2023.10-01 -> 2025.12-01
+    FORMAT Version 1.4.4 -> 1.4.5
+    FPLSA Version 1.2.7 -> 1.2.8
+    Forms Version 1.2.13 -> 1.3.0
+    GAPDoc Version 1.6.7 -> 1.6.10
+    GUAVA Version 3.20 -> 3.21
+    Gauss Version 2024.11-01 -> 2025.12-01
+    GaussForHomalg Version 2024.08-01 -> 2026.04-01
+    GeneralizedMorphismsForCAP Version 2025.08-01 -> 2025.12-01
+    GradedModules Version 2024.12-01 -> 2026.04-01
+    GradedRingForHomalg Version 2024.07-01 -> 2026.04-01
+    HAP Version 1.70 -> 1.75
+    HAPcryst Version 0.1.15 -> 0.2.0
+    HeLP Version 4.0 -> 4.1
+    HomalgToCAS Version 2025.08-01 -> 2026.04-01
+    IBNP Version 0.17 -> 0.18
+    IO_ForHomalg Version 2023.02-04 -> 2025.12-01
+    LinearAlgebraForCAP Version 2025.09-01 -> 2026.05-04
+    LocalizeRingForHomalg Version 2023.10-01 -> 2026.05-01
+    MatricesForHomalg Version 2025.09-01 -> 2026.04-01
+    ModIsom Version 3.0.0 -> 3.1.0
+    ModulePresentationsForCAP Version 2025.09-01 -> 2026.04-01
+    Modules Version 2024.12-01 -> 2026.04-01
+    MonoidalCategories Version 2025.08-02 -> 2026.05-02
+    NConvex Version 2024.12-01 -> 2025.12-02
+    NormalizInterface Version 1.4.1 -> 1.5.1
+    Polycyclic Version 2.17 -> 2.18
+    PrimGrp Version 4.0.1 -> 4.0.2
+    RCWA Version 4.8.0 -> 4.9.0
+    RingsForHomalg Version 2024.11-02 -> 2026.05-01
+    SCO Version 2023.08-01 -> 2025.12-01
+    Semigroups Version 5.5.4 -> 5.6.3
+    SmallClassNr Version 1.4.2 -> 1.5.1
+    ToolsForHomalg Version 2025.05-01 -> 2026.04-01
+    TwistedConjugacy Version 3.1.1 -> 3.3.2
+    Wedderga Version 4.11.1 -> 4.11.3
+    XMod Version 2.95 -> 2.98
+    ZeroMQInterface Version 0.17 -> 0.18
+    curlInterface Version 2.4.2 -> 2.4.3
+    cvec Version 2.8.4 -> 2.8.5
+    datastructures Version 0.4.0 -> 0.4.1
+    ferret Version 1.0.15 -> 1.0.16
+    float Version 1.0.9 -> 1.0.10
+    groupoids Version 1.79 -> 1.81
+    homalg Version 2024.01-01 -> 2025.12-01
+    json Version 2.2.3 -> 2.4.0
+    lpres Version 1.1.1 -> 1.1.2
+    matgrp Version 0.72 -> 0.73
+    orb Version 5.0.1 -> 5.1.0
+    polymaking Version 0.8.7 -> 0.8.9
+    recog Version 1.4.4 -> 1.5.1
+    singular Version 2025.08.26 -> 2026.05.05
+    typeset Version 1.2.3 -> 1.2.4
+    utils Version 0.92 -> 0.95
+    walrus Version 0.9991 -> 0.9992
+
 
 --- Fri 21 Nov 2025 06:45:33 PM CET
 Core GAP upgraded from 4.14.0 to 4.15.1
@@ -15,7 +96,6 @@ New packages:
     InduceReduce Version 1.3
     SmallClassNr Version 1.4.2
     TwistedConjugacy Version 3.1.1
-    UTable Version 0.2.dev
 Upgraded packages:
     ACE Version 5.6.2 -> 5.7.0
     AClib Version 1.3.2 -> 1.3.3
