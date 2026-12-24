@@ -1,0 +1,2 @@
+# Packages allowed to fail to compile, one directory name per line.
+# Any other failure aborts the build.
