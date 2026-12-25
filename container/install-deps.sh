@@ -14,10 +14,19 @@ PREFIX=/opt/gapdeps
 JOBS=${JOBS:-$(nproc)}
 TERMINFO_DIRS=/etc/terminfo:/lib/terminfo:/usr/lib/terminfo:/usr/share/terminfo
 
-# X11 is only needed by xgap. EPEL has nothing we need, and its mirrors fail
-# at times.
-dnf install -y --disablerepo='epel*' --setopt=install_weak_deps=False libX11-devel libXaw-devel libXt-devel \
+# X11 is only needed by xgap, cpio to unpack source packages. EPEL has nothing
+# we need, and its mirrors fail at times.
+dnf install -y --disablerepo='epel*' --setopt=install_weak_deps=False libX11-devel libXaw-devel libXt-devel cpio \
     perl-IPC-Cmd perl-Digest-SHA perl-Data-Dumper perl-Time-Piece
+
+# Sources of the distribution's libraries which end up in our archive, for their
+# licence texts and because the GPL requires offering them.
+mkdir -p "$PREFIX/sources"
+rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux*
+(cd "$PREFIX/sources" &&
+    dnf download --disablerepo='epel*' --source $(rpm -q libgomp zlib libuuid libICE libSM \
+        libX11 libXau libXaw libXext libXmu libXpm libXt libxcb | sed 's/\.x86_64$//') &&
+    rpm --checksig ./*.src.rpm)
 
 export CPPFLAGS="-I$PREFIX/include"
 export CFLAGS="-O2 -g0"
@@ -25,7 +34,6 @@ export CXXFLAGS="-O2 -g0"
 export LDFLAGS="-L$PREFIX/lib -Wl,-rpath,$PREFIX/lib"
 export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
 export SOURCE_DATE_EPOCH=1767225600     # OpenSSL embeds its build date
-mkdir -p "$PREFIX/sources"
 
 # fetch SHA256 URL: unpack into a fresh directory and enter it
 fetch() {

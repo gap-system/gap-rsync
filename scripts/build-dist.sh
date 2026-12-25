@@ -85,6 +85,13 @@ step "Recording package versions"
 step "Packing"
 DIST=$NAME-linux-x86_64
 mv $ROOT "$BUILD/$DIST"
-tar cf - -C $BUILD --sort=name --owner=0 --group=0 --numeric-owner \
-    --mtime="@$SOURCE_DATE_EPOCH" "$DIST" | gzip -n -6 > "$OUT/$DIST.tar.gz"
-(cd "$OUT" && sha256sum "$DIST.tar.gz" | tee "$DIST.tar.gz.sha256")
+pack() { tar cf - --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" "$@"; }
+pack -C $BUILD "$DIST" | gzip -n -6 > "$OUT/$DIST.tar.gz"
+
+# the GPL also asks for the scripts used to compile and install
+mkdir "$BUILD/$DIST-sources"
+cp -r $DEPS/sources "$BUILD/$DIST-sources/libraries"
+(cd "$SRC" && cp -r --parents LICENSE README.md build.sh known-failures.txt container scripts "$BUILD/$DIST-sources/")
+pack -C $BUILD --mode=u+rw,go+r,go-w "$DIST-sources" > "$OUT/$DIST-sources.tar"
+
+(cd "$OUT" && for f in "$DIST.tar.gz" "$DIST-sources.tar"; do sha256sum "$f" | tee "$f.sha256"; done)

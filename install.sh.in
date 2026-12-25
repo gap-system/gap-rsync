@@ -1,0 +1,95 @@
+#!/bin/sh
+#
+# Install GAP @VERSION@ with all its packages on Linux (x86_64).
+#
+#     curl -fsSL @URL@/install.sh | sh
+#
+# Options (after "sh -s --" when used as above):
+#     --prefix DIR      install below DIR instead of ~/.local
+#     --archive FILE    use FILE instead of downloading the archive
+#     --force           replace an existing installation of this version
+#
+# GAP goes to DIR/lib/gap-@VERSION@ and gets a link DIR/bin/gap.
+set -eu
+
+VERSION=@VERSION@
+URL=@URL@
+SHA256=@SHA256@
+DIST=gap-$VERSION-linux-x86_64
+MIN_GLIBC=2.28
+
+die() { echo "error: $*" >&2; exit 1; }
+
+download() {
+    if command -v curl > /dev/null; then curl -fL --retry 3 -o "$2" "$1"
+    elif command -v wget > /dev/null; then wget -O "$2" "$1"
+    else die "need curl or wget"; fi
+}
+
+check_system() {
+    [ "$(uname -s) $(uname -m)" = "Linux x86_64" ] || die "this archive is for Linux on x86_64"
+    glibc=$(getconf GNU_LIBC_VERSION 2> /dev/null | sed -n 's/^glibc //p')
+    [ -n "$glibc" ] || die "need a system using glibc"
+    [ "$(printf '%s\n' $MIN_GLIBC "$glibc" | sort -V | head -n 1)" = $MIN_GLIBC ] ||
+        die "need glibc $MIN_GLIBC or newer, found $glibc"
+}
+
+link_gap() {
+    link=$prefix/bin/gap
+    mkdir -p "$prefix/bin"
+    # only replace links made by this script
+    case $(readlink "$link" || :) in
+        "$prefix"/lib/gap-*/gap) ;;
+        *) if [ -e "$link" ] || [ -L "$link" ]; then
+               echo "$link exists, not changing it. Start GAP with $target/gap"
+               return
+           fi ;;
+    esac
+    ln -sfn "$target/gap" "$link"
+    echo "Start GAP with $link"
+    case :$PATH: in *":$prefix/bin:"*) ;; *) echo "($prefix/bin is not in your PATH)" ;; esac
+}
+
+# everything is in functions, so that a truncated download does nothing
+main() {
+    prefix=${HOME:-}/.local archive='' force=''
+    while [ $# -gt 0 ]; do
+        case $1 in
+            --prefix) prefix=${2:?missing directory}; shift ;;
+            --archive) archive=${2:?missing file}; shift ;;
+            --force) force=1 ;;
+            *) die "unknown option $1" ;;
+        esac
+        shift
+    done
+
+    check_system
+    mkdir -p "$prefix/lib"
+    prefix=$(cd "$prefix" && pwd -P)
+    target=$prefix/lib/gap-$VERSION
+    [ ! -e "$target" ] || [ -n "$force" ] || die "$target exists, use --force to replace it"
+
+    tmp=$(mktemp -d "$prefix/lib/.gap-install.XXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    trap 'exit 1' INT TERM HUP
+    if [ -z "$archive" ]; then
+        archive=$tmp/$DIST.tar.gz
+        download "$URL/$DIST.tar.gz" "$archive"
+    fi
+    echo "Checking and unpacking"
+    [ "$(sha256sum < "$archive")" = "$SHA256  -" ] || die "$archive has the wrong checksum"
+    gzip -dc "$archive" | tar xf - -C "$tmp" --no-same-owner
+    "$tmp/$DIST/gap" --version > /dev/null || die "GAP does not run on this system"
+
+    if [ -e "$target" ]; then mv "$target" "$tmp/old"; fi
+    mv "$tmp/$DIST" "$target"
+    "$target/deps/set-gap-root.sh" || echo "Compiling kernel extensions will not work."
+    missing=$(find "$target/pkg" -name '*.so' -exec ldd {} + 2> /dev/null |
+        sed -n 's/^[[:space:]]*\(.*\) => not found/\1/p' | sort -u)
+    [ -z "$missing" ] || echo "Some packages need libraries which this system lacks:" $missing
+
+    echo "Installed GAP $VERSION in $target"
+    link_gap
+}
+
+main "$@"

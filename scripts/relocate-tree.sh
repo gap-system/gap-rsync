@@ -23,8 +23,10 @@ elf_files() {
     done
 }
 
-# Intermediate files. Normaliz' source tree is only needed to build it.
-rm -rf pkg/normalizinterface/normaliz-*/ pkg/normalizinterface/normaliz-*.tar.gz pkg/log
+# Intermediate files. The normaliz sources are not part of GAP's own archive but
+# downloaded while compiling, so keep them with those of the libraries.
+mv pkg/normalizinterface/normaliz-*.tar.gz "$DEPS/sources/"
+rm -rf pkg/normalizinterface/normaliz-*/ pkg/log
 find . -type f \( -name '*.o' -o -name '*.lo' -o -name '*.la' -o -name '*.lai' \
     -o -name '*.a' -o -path '*/gen/src/*.d' -o -name config.log \) -delete
 find pkg -type d -name .deps -prune -exec rm -rf {} +
@@ -43,22 +45,36 @@ while IFS= read -r lib; do
     cp -L "$lib" "deps/lib/$base"
     chmod 755 "deps/lib/$base"
 
-    # licence texts of libraries taken from the distribution
-    if pkg=$(rpm -qf --qf '%{NAME}' "$lib" 2> /dev/null); then
-        mkdir -p "deps/licenses/$pkg"
-        rpm -q --qf '%{NAME} %{VERSION}-%{RELEASE}\nLicense: %{LICENSE}\nSource: %{SOURCERPM}\nURL: %{URL}\n' \
-            "$pkg" > "deps/licenses/$pkg/PACKAGE"
-        rpm -qL "$pkg" | while IFS= read -r f; do [ ! -f "$f" ] || cp "$f" "deps/licenses/$pkg/"; done
+    # libraries from the distribution, as opposed to those we compiled
+    if srpm=$(rpm -qf --qf '%{SOURCERPM}' "$lib" 2> /dev/null); then
+        [ -f "$DEPS/sources/$srpm" ] || { echo "ERROR: no sources for $lib ($srpm)" >&2; exit 1; }
     fi
 done < /tmp/libs
 
-# licence texts of libraries we compiled
+echo "Collecting licences"
 for src in "$DEPS"/sources/*; do
-    name=$(basename "$src"); name=${name%.tar.*}
-    mkdir -p "deps/licenses/$name"
-    tar xf "$src" -C "deps/licenses/$name" --strip-components=1 --no-same-owner --wildcards --no-wildcards-match-slash \
-        '*/COPYING*' '*/LICENSE*' 2> /dev/null || :
+    name=$(basename "$src"); name=${name%.src.rpm}; name=${name%.tar.*}
+    dest=$PWD/deps/licenses/$name
+    mkdir -p "$dest"
+    archives=$src
+    if [[ $src = *.src.rpm ]]; then
+        rm -rf /tmp/srpm && mkdir /tmp/srpm
+        rpm2cpio "$src" | (cd /tmp/srpm && cpio -id --quiet '*.tar.*')
+        archives=$(ls /tmp/srpm/*.tar.*)
+    fi
+    for archive in $archives; do
+        tar xf "$archive" -C "$dest" --strip-components=1 --no-same-owner --wildcards --no-wildcards-match-slash \
+            '*/COPYING*' '*/LICENSE*' '*/README' '*/Documentation/licenses/COPYING*' 2> /dev/null || :
+    done
+    # zlib has its licence in the README
+    if ls "$dest" | grep -q -e COPYING -e LICENSE; then rm -f "$dest/README"; fi
+    [ -n "$(ls "$dest")" ] || { echo "ERROR: no licence found in $src" >&2; exit 1; }
 done
+cat > deps/licenses/README << 'END'
+Licences of the libraries in deps/lib and of normaliz. Their sources are in the
+file ending in "-sources.tar" of the same release at
+https://github.com/gap-system/gap-rsync/releases
+END
 
 echo "Setting relative library paths"
 elf_files . > /tmp/elf-files
