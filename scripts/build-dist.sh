@@ -52,7 +52,11 @@ rm -f "$OUT/packages.log"
 
 # HPCombi would require AVX on the user's machine
 build_packages --add-package-config-Semigroups --disable-hpcombi \
-    $(cd pkg && ls -d */ | grep -vx xgap/)
+    $(cd pkg && ls -d */ | grep -vxE '(grape|xgap)/')
+
+# nauty, bundled with grape, otherwise uses what the build machine's CPU offers
+printf 'enable_popcnt=no\nenable_clz=no\n' > $BUILD/nauty.site
+CONFIG_SITE=$BUILD/nauty.site build_packages grape
 
 # xgap 4.x expects the "const" in the prototypes of newer libXaw versions,
 # which GCC 14 no longer tolerates otherwise

@@ -14,8 +14,9 @@ PREFIX=/opt/gapdeps
 JOBS=${JOBS:-$(nproc)}
 TERMINFO_DIRS=/etc/terminfo:/lib/terminfo:/usr/lib/terminfo:/usr/share/terminfo
 
-# X11 is only needed by xgap
-dnf install -y --setopt=install_weak_deps=False libX11-devel libXaw-devel libXt-devel \
+# X11 is only needed by xgap. EPEL has nothing we need, and its mirrors fail
+# at times.
+dnf install -y --disablerepo='epel*' --setopt=install_weak_deps=False libX11-devel libXaw-devel libXt-devel \
     perl-IPC-Cmd perl-Digest-SHA perl-Data-Dumper perl-Time-Piece
 
 export CPPFLAGS="-I$PREFIX/include"

@@ -47,12 +47,13 @@ while IFS= read -r f; do
         [ -n "$found" ] || fail "$f: cannot find $lib"
     done < <(sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' <<< "$dynamic")
 
-    # AVX instructions crash older CPUs. The bundled libraries choose such code
-    # at runtime, code from GAP packages usually does not.
+    # AVX and POPCNT instructions crash older CPUs, which misread LZCNT as BSR.
+    # The bundled libraries choose such code at runtime, code from GAP packages
+    # usually does not.
     case $f in ./deps/lib/*) ;; *)
-        if objdump -d --no-show-raw-insn "$f" | grep -qE '%[yz]mm[0-9]|\bv(mov|add|mul|p[a-z]+)[a-z0-9]* .*%xmm'; then
-            fail "$f contains AVX instructions"
-        fi ;;
+        newer=$(objdump -d --no-show-raw-insn "$f" |
+            grep -oE '%[yz]mm[0-9]|\bv(mov|add|mul|p[a-z]+)[a-z0-9]* .*%xmm|\b(popcnt|lzcnt)' | head -1 || :)
+        [ -z "$newer" ] || fail "$f needs a newer CPU: $newer" ;;
     esac
 done < <(find . -type f \( -perm -u+x -o -name '*.so*' \))
 
