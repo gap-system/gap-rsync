@@ -33,6 +33,9 @@ export SOURCE_DATE_EPOCH
 # is pointless, and fails in rootless containers.
 export TAR_OPTIONS=--no-same-owner
 
+# libtool otherwise records a value which depends on the host's stack limit
+export lt_cv_sys_max_cmd_len=1572864
+
 export PATH="$DEPS/bin:$PATH"
 export PKG_CONFIG_PATH="$DEPS/lib/pkgconfig"
 export CPATH="$DEPS/include"
