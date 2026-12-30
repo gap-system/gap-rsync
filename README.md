@@ -1,13 +1,8 @@
+gap-rsync
+=========
 
-
-     gapsync repository
-     ==================
- 
-This repository contains files and a HOWTO for providing a binary
-distribution of [GAP](https://www.gap-system.org) for Linux (x86_64)
-systems.
-
-Initial installation and updates use `rsync` for the transmission of files.
+This repository provides a binary distribution of
+[GAP](https://www.gap-system.org) for Linux (x86_64) systems.
 
 The GAP installation comes with all packages installed, it can be downloaded
 to any directory of the system (even without root permissions, depending on
@@ -16,6 +11,27 @@ the directory).
 The main idea is to use [patchelf](https://github.com/NixOS/patchelf.git) to
 set a relative rpath in all executables and to include all but the most
 basic libraries in the distribution.
+
+
+Origin and credits
+------------------
+
+This is based on [gapsync](https://github.com/frankluebeck/gapsync) by Frank
+Lübeck, who devised this approach and has long built, hosted and maintained the
+rsync distribution of GAP. His commits are part of this repository's history.
+
+Changes made here:
+
+- The build runs in a container, with most libraries pinned, instead of on a
+  dedicated machine with an old Linux.
+- Every build is checked for missing libraries and for dependencies on newer
+  systems or CPUs, and tested on several Linux distributions.
+- A GitHub workflow publishes the results as archives, with an install script,
+  checksums and the sources of the bundled libraries.
+
+Frank's scripts for the rsync distribution are still included, unchanged, see
+[below](#the-rsync-distribution). Please report problems with the releases of
+this repository here, not to him.
 
 
 Installing a release
@@ -53,7 +69,7 @@ To compile kernel extensions against an unpacked GAP, first run
 
 | File | Purpose |
 | --- | --- |
-| `container/` | build environment, with pinned versions of all libraries |
+| `container/` | build environment, with pinned versions of most libraries |
 | `scripts/build-dist.sh` | compiles GAP and all packages in the container |
 | `scripts/relocate-tree.sh` | bundles libraries, makes library paths relative |
 | `scripts/audit.sh` | checks glibc symbols, library paths, CPU requirements |
@@ -80,5 +96,6 @@ distributions, prevents the release.
 The rsync distribution
 ----------------------
 
-`HOWTO` and `InstallForRsync` describe the older manual procedure, which also
-covers the rsync server.
+`HOWTO` and `InstallForRsync` are Frank Lübeck's original manual procedure,
+which also covers the rsync server. Its clients install and update GAP with
+`rsync`, using the scripts in `gapsync/`.
